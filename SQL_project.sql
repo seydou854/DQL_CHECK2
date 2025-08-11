@@ -3601,8 +3601,8 @@ FROM EMPLOYEES
 WHERE TITLE = 'Mr.' OR TITLE = 'Dr.'
 GROUP BY EMPLOYEE_int, LAST_NAME, FIRST_NAME, BIRTH_DATE, HIRE_DATE, SALARY
 HAVING ISNULL(SUM(SALARY + COMMISSION), SALARY) >=8000 
-ORDER BY HIRE_DATE DESC
-;
+ORDER BY HIRE_DATE;
+
 
 --4. Affichez les produits qui répondent aux critères suivants : (C1) la quantité est emballée dans une ou plusieurs bouteilles, --
 --(C2) le troisième caractère du nom du produit est « t » ou « T », (C3) fourni par les fournisseurs 1, 2 ou 3, --
@@ -3738,9 +3738,9 @@ WHERE CATEGORY_CODE=1;
   (en tenant compte des clients n'ayant pas encore passé de commande). 
   Le tableau obtenu doit afficher les colonnes suivantes : numéro de client, nom de l'entreprise, numéro de téléphone, montant total et pays.
 
-  SELECT C.CUSTOMER_CODE, C.COMPANY, C.PHONE, C.COUNTRY, O.ORDER_DATE, SUM(UNIT_PRICE*QUANTITY) AS MONTANT_TOTAL
+  SELECT C.CUSTOMER_CODE, C.COMPANY, C.PHONE, SUM(UNIT_PRICE*QUANTITY) AS MONTANT_TOTA, C.COUNTRY, O.ORDER_DATEL
   FROM CUSTOMERS AS C
-  JOIN ORDERS AS O
+  LEFT JOIN ORDERS AS O
   ON C.CUSTOMER_CODE=O.CUSTOMER_CODE
   JOIN ORDER_details AS OD
   ON OD.ORDER_int=O.ORDER_int
@@ -3752,21 +3752,10 @@ WHERE CATEGORY_CODE=1;
   10. Display customers who have ordered all products. The resulting table should display the columns: customer code, company name,
   and telephone number.
   
-Affichez les clients ayant commandé tous les produits. Le tableau obtenu doit contenir les colonnes suivantes : code client, 
-nom de l'entreprise et numéro de téléphone.
+Affichez les clients ayant commandé tous les produits. Le tableau obtenu doit contenir les colonnes suivantes : 
+code client, nom de l'entreprise et numéro de téléphone.
 
-SELECT C.CUSTOMER_CODE, C.COMPANY, C.PHONE, OD.PRODUCT_ref, COUNT(OD.PRODUCT_ref) AS COUNT_PROD 
-FROM CUSTOMERS AS C
-JOIN ORDERS AS O
-ON C.CUSTOMER_CODE=O.CUSTOMER_CODE
-JOIN ORDER_details AS OD
-ON OD.ORDER_int=O.ORDER_int
-JOIN PRODUCTS AS P
-ON P.PRODUCT_ref=OD.PRODUCT_ref
-GROUP BY C.CUSTOMER_CODE, C.COMPANY, C.PHONE, OD.PRODUCT_ref
-ORDER BY CUSTOMER_CODE
-
-SELECT C.CUSTOMER_CODE, C.PHONE, COUNT(OD.PRODUCT_ref) AS COUNT_PROD, COUNT(C.CUSTOMER_CODE) as count_cc,C.COMPANY
+SELECT C.CUSTOMER_CODE, C.COMPANY, C.PHONE, COUNT(OD.PRODUCT_ref) AS COUNT_PROD, COUNT(C.CUSTOMER_CODE) as COUNT_CC
 FROM CUSTOMERS AS C
 JOIN ORDERS AS O
 ON C.CUSTOMER_CODE=O.CUSTOMER_CODE
@@ -3782,7 +3771,8 @@ ORDER BY CUSTOMER_CODE
 customer code and number of orders.
 Affichez le nombre de commandes passées pour chaque client français. Le tableau obtenu doit afficher les colonnes : 
 code client et nombre de commandes.
-SELECT C.CUSTOMER_CODE, COUNTRY, COUNT(CASE WHEN COUNTRY='France' THEN 1 ELSE 0 END) AS COUNTS
+
+SELECT C.CUSTOMER_CODE, COUNTRY, COUNT(CASE WHEN COUNTRY='France' THEN 1 ELSE 0 END) AS ORDER_COUNTS
 FROM CUSTOMERS AS C
 RIGHT JOIN  ORDERS AS O
 ON C.CUSTOMER_CODE=O.CUSTOMER_CODE
@@ -3810,7 +3800,7 @@ ORDER BY CUSTOMER_CODE
 SELECT
     SUM(CASE WHEN DATENAME(year, ORDER_DATE)=1996 THEN 1 ELSE 0 END) AS ORDER_1996,
     SUM(CASE WHEN DATENAME(year, ORDER_DATE)=1997 THEN 1 ELSE 0 END) AS ORDER_1997,
-    SUM(CASE WHEN DATENAME(year, ORDER_DATE)=1996 THEN 1 ELSE 0 END) - SUM(CASE WHEN DATENAME(year, ORDER_DATE)=1997 THEN 1 ELSE 0 END) AS difference
+    SUM(CASE WHEN DATENAME(year, ORDER_DATE)=1997 THEN 1 ELSE 0 END)-  SUM(CASE WHEN DATENAME(year, ORDER_DATE)=1996 THEN 1 ELSE 0 END) AS DIFFERENCE
 FROM
     ORDERS
 
